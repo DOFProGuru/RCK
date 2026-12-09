@@ -1,0 +1,24 @@
+motor J510W-3G: nominal 1163.6 Ns (ThrustCurve 1162.0), peak 1056 N, burn 2.50 s, prop 0.662 kg
+liftoff      t0 = 2665.608 s (logger)   [Erik's hardcoded t0 = 2665.601]
+pad baseline = 9.758 m/s^2 (ICM y pad mean, 100 s window; LIS y offset was -1.293)
+ICM/LIS splice: 1721 of 512692 ICM-y samples at/above 15.96 g -> LIS used there (Erik's L238-243)
+burnout      = 2.500 s after liftoff (negative-jerk step; net-zero crossing at 2.04 s is F=W+D, earlier; nominal burn 2.50 s)
+baro apogee   10966 ft @ t=24.56 s (pad 91723 Pa) [Erik hardcoded ta-t0 = 22.95 s]
+inertial v at burnout (spliced accel) = 364 m/s = 1196 ft/s
+clock tie: tau = -1618711608.696 s (whole-flight altitude alignment, residual 189 ft); baro-P argmin at 22.70 s vs GPS-vertex apogee 22.70 s; GPS pad 875.1 m ASL, apogee 13539 ft ASL (10668 ft AGL), n=490
+velocity RMS vs GPS VERTV: boost 257 ft/s, coast 121 ft/s
+altitude RMS vs GPS ALT: whole flight 189 ft
+reference area 25.79 cm^2 (d=57.3 mm); rho_pad 1.0856 kg/m^3 (T 293.7 K, RH 21%, moist-corrected); coast mass 2.458 kg, liftoff 3.120 kg
+coast fit 8.0..23.2 s (n=104): h_rms 0.4 m, v_rms nan m/s; v@8s = 596 ft/s
+Cd(v) = 0.483 + 3.59e-06 v^2   @400 ft/s: 0.537  @800: 0.697  @M1.4: 1.210  (Kistler const ref 0.61)
+  m=2.04 kg (   dry, no motor — WRONG) -> Cd0=0.401, v_start=596 ft/s, rms(h,v)=(0.4,nan)
+  m=2.46 kg (  post-burnout — correct) -> Cd0=0.483, v_start=596 ft/s, rms(h,v)=(0.4,nan)
+  m=3.12 kg (liftoff — wrong for coast) -> Cd0=0.613, v_start=596 ft/s, rms(h,v)=(0.4,nan)
+  m=4.00 kg (               overshoot) -> Cd0=0.786, v_start=596 ft/s, rms(h,v)=(0.4,nan)
+v_bo (extrapolated back over 4.3s blind zone) ~ 307 m/s = 1007 ft/s (M~0.94)
+v_bo cross-check: inertial (ICM/LIS splice) 364 m/s vs coast-extrapolated 307 m/s  (Δ 189 ft/s)
+thrust (ICM/LIS splice, var mass): peak 949 N @ 0.38s, impulse 1134 Ns (97% of nominal)
+thrust (baro double-diff):         peak 5757 N @ 1.38s, impulse 1758 Ns — double-diff of 25 Hz baro, cross-check only
+momentum budget: m_bo*v_bo 754 + gravity 67 + drag 100 = 921 Ns vs measured 1134 vs nominal 1164
+plot -> out/j510w_thrust.png
+recovery: ejection/drogue ~27.1s, drogue-descent ~55 ft/s, main ~200.1s (Raven pyro-main fired 204.9s), final descent ~22 ft/s, landing ~230s

@@ -50,6 +50,8 @@ website:
           text: Overview
         - href: fltdata/FlightData.qmd
           text: Launch Data
+        - href: fltdata/Analysis.qmd
+          text: Analysis Examples
 
       - href: archive/
         text: Archive

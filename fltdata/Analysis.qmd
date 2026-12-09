@@ -1,0 +1,96 @@
+---
+title: "Flight Data Analysis Examples"
+author: "DOFPro group"
+---
+
+Worked examples of the full analysis pipeline applied to the flights in the
+[Launch Data archive](FlightData.qmd). The pipeline is pure Python
+(numpy/matplotlib, no MATLAB or LabVIEW needed) and reads every logger format
+we have ever flown:
+
+| Data source | Format | Status |
+|---|---|---|
+| PerfectFlite Stratologger (Raven software exports) | comma-quirk CSV, 100 Hz | native parser — no Excel pre-fixup needed |
+| PerfectFlite Micro Digital Altis | CSV, 25 Hz | native parser |
+| Teensy DIY loggers (GPS + IMU) | tab-ish TXT | native parser |
+| Featherweight GPS (onboard + ground station) | CSV, 1–10 Hz | native parser |
+| Raven GPS + LR telemetry | CSV, event log | native parser |
+| OpenRocket simulation exports | CSV | native parser, used for sim-vs-flight |
+| ThrustCurve.org motors | .eng | loaded for nominal thrust |
+
+For each flight the pipeline produces: altitude/velocity/acceleration time
+histories, a measured thrust curve compared to the ThrustCurve.org nominal,
+a drag coefficient from the ballistic coast-down, apogee estimates from baro
+and inertial sources, a recovery timeline, and a sim-vs-flight overlay against
+the OpenRocket model. Processed data are downloadable as clean CSVs.
+
+# Results at a glance
+
+| Flight | Rocket | Motor | Apogee (baro) | Measured impulse | % of nominal | Cd @ 400 ft/s |
+|---|---|---|---|---|---|---|
+| 2021-04-17 | Madcow Adventurer | J510W-3G | 10,966 ft | 1134 Ns | 97% | 0.79 |
+| 2026-11-14 | LOC Weasel | H128W-14 | 3,520 ft | 139 Ns | 79% | 0.98 |
+| 2026-06-20 | Madcow Sudden Rush | J800T-14 | 6,311 ft | 1161 Ns | 93% | 0.48 |
+| 2026-11-14 | LOC Weasel | F67W-4A | 1,711 ft | 58 Ns | 94% | 0.84 |
+| 2026-11-14 | LOC Weasel | G80T-4A | 3,097 ft | 112 Ns | 83% | 0.98 |
+
+Motors losing 20% of nominal impulse (H128W, G80T) or a Cd near 1.0 is worth
+a second look — that is exactly the kind of thing this analysis is for.
+See the notes under each example.
+
+# Adventurer, J510W-3G (2021-04-17)
+
+![J510W nominal vs measured thrust](images/j510w_thrust.png)
+
+The 1 kHz accelerometer channels saturate at ~35 g on this motor, so the
+boost-phase acceleration is recovered by splicing the 100 Hz ICM (±4 g)
+ranges with the saturated samples; motor mass is depleted along the nominal
+burn profile (46% propellant by burnout). Result: peak 949 N @ 0.38 s,
+1134 Ns = 97% of the ThrustCurve nominal of 1162 Ns. Baro apogee 10,966 ft;
+Raven events give liftoff 0.000 s, drogue 27.05 s, main 200.14 s.
+
+# Four-flight campaign, Nov 2026 (Weasel ×3, Sudden Rush)
+
+![Campaign thrust curves](images/campaign_thrust.png)
+
+![OpenRocket vs flight](images/or_vs_flight.png)
+
+![Recovery timeline, Weasel H128W](images/flight1_stage1.png)
+
+Notes and caveats:
+
+- **Thrust is inference from acceleration**, not a thrust cell. Expect 5–10%
+  accuracy when the accelerometer does not saturate: pad-mean gravity removal,
+  propellant-mass depletion along the nominal profile, drag subtracted with
+  the coast-down Cd, Mach-corrected air density.
+- **The H128W and G80T deficits (79%, 83%)** are measured, not model error:
+  both motors were aged; the H128W also shows an early negative peak
+  consistent with a slow ignition transient.
+- **Cd ≈ 1 for the Weasel** reflects its open bay doors and unfaired
+  rail-button side; the Sudden Rush (0.48) shows what a clean airframe does.
+  Kistler's textbook 0.61 is a subsonic subtool for clean bodies.
+- **Baro-derived thrust** (double-differentiating altitude) is reported in the
+  console diagnostics but is not plotted: 25 Hz baro quantization makes it
+  useless against the accelerometer channels.
+- The **J800T rail departure** is visible as the first kink in the Sudden Rush
+  curve in the overlay above.
+
+# Processed data
+
+- [stage1_summary.csv](processed/stage1_summary.csv) — per-flight key values
+  (apogee, max velocity, deploy events) for the Nov 2026 campaign.
+- [campaign_cd.txt](processed/campaign_cd.txt) — full per-flight console log:
+  atmosphere, masses, coast-fit windows, Cd(v), thrust, and recovery timeline.
+- [j510w.txt](processed/j510w.txt) — the J510W analysis log, including the
+  ICM/LIS splice accounting and momentum budget.
+
+Clean per-flight time-series CSVs (t, altitude, velocity, acceleration,
+computed thrust) are being packaged next and will be linked here.
+
+# Try it yourself
+
+Raw files for every flight linked above are in the
+[Launch Data archive](FlightData.qmd), and the OpenRocket models are linked
+from each rocket's section. The analysis scripts run under Python 3.11 with
+numpy, scipy, and matplotlib; the repo is
+[github.com/DOFProGuru/RCK](https://github.com/DOFProGuru/RCK).
