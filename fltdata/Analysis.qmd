@@ -57,6 +57,23 @@ Raven events give liftoff 0.000 s, drogue 27.05 s, main 200.14 s.
 
 ![Recovery timeline, Weasel H128W](images/flight1_stage1.png)
 
+# 3-D from GPS and inertial telemetry
+
+![GPS ground tracks](images/gps_ground_tracks.png)
+
+Onboard GPS fixes plotted in East–North, colored by altitude as a percentage
+of each flight's own apogee (the apogees span 1,706 to 10,668 ft, so a shared
+foot-scale would hide the small motors). The descent drift gives a crude wind
+estimate: 4–10 ft/s at the Nov 2026 field. GPS and baro apogees agree within
+about 1%.
+
+![Attitude from LR quaternions and gyros](images/attitude_inertial.png)
+
+The Raven LR stream's quaternions and rate gyros give full attitude: visible
+roll spin of 4–9 Hz with decay on every flight (DeJager-like), angle-of-attack
+proxies during boost, and a clock cross-check between the GPS unit and the LR
+flight-time clock.
+
 Notes and caveats:
 
 - **Thrust is inference from acceleration**, not a thrust cell. Expect 5–10%
